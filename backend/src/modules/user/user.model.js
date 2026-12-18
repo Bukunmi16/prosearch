@@ -50,13 +50,29 @@ const userSchema = new mongoose.Schema(
     
     role: {
       type: String,
-      enum: ["professional", "hospital", "admin"],
+      enum: ["user", "admin"],
       required: true,
     },
 
     isEmailVerified: {
       type: Boolean,
       default: false,
+    },
+    deactivationReason: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+    
+    deactivatedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+    
+    deactivatedAt: {
+      type: Date,
+      default: null,
     },
   },
   { timestamps: true }

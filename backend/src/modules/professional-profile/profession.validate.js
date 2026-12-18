@@ -51,3 +51,9 @@ export const getProfileByIdSchema = z.object({
     ),
   }),
 });
+
+export const reasonSchema = z.object({
+  body: z.object({
+    reason: z.string().trim().min(5, "Reason must be at least 5 characters").max(500),
+  }),
+});

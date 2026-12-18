@@ -2,6 +2,8 @@ import User from "./user.model.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
+import mongoose from "mongoose";
+
 
 const hashToken = (token) => {
   return crypto.createHash("sha256").update(token).digest("hex");
@@ -32,6 +34,66 @@ const generateTokens = (user) => {
   );
 
   return { accessToken, refreshToken };
+};
+
+
+export const getPublicUsers = async ({ search, page = 1, limit = 10 }) => {
+  const filter = {
+    role: "user",
+    isActive: true,
+  };
+
+  if (search) {
+    const searchRegex = new RegExp(search, "i");
+
+    filter.$or = [
+      { firstName: searchRegex },
+      { lastName: searchRegex },
+    ];
+  }
+
+  const skip = (page - 1) * limit;
+
+  const [users, total] = await Promise.all([
+    User.find(filter)
+      .select("firstName lastName profilePicture.url createdAt")
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+
+    User.countDocuments(filter),
+  ]);
+
+  return {
+    users,
+    pagination: {
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    },
+  };
+};
+
+export const getPublicUserById = async (userId) => {
+  if (!mongoose.Types.ObjectId.isValid(userId)) {
+    throw new AppError("Invalid user ID", 400);
+  }
+
+  const user = await User.findOne({
+    _id: userId,
+    role: "user",
+    isActive: true,
+  })
+    .select("firstName lastName profilePicture.url createdAt")
+    .lean();
+
+  if (!user) {
+    throw new AppError("User not found", 404);
+  }
+
+  return user;
 };
 
 // Register
@@ -172,3 +234,74 @@ export const getMyDetails = async (userId) => {
   const user = await User.findById(userId).select("-password -refreshTokenHash");
   return user
 }
+
+
+// Prevent admins from modifying their own accounts
+// or another admin's account.
+const getManageableUser = async (userId, adminId) => {
+  if (!mongoose.Types.ObjectId.isValid(userId)) {
+    throw new AppError("Invalid user ID", 400);
+  }
+
+  if (userId.toString() === adminId.toString()) {
+    throw new AppError("You cannot modify your own admin account", 403);
+  }
+
+  const user = await User.findById(userId);
+
+  if (!user) {
+    throw new AppError("User not found", 404);
+  }
+
+  if (user.role === "admin") {
+    throw new AppError("You cannot modify another admin account", 403);
+  }
+
+  return user;
+};
+
+
+// Activate user
+export const activateUser = async (userId, adminId) => {
+  const user = await getManageableUser(userId, adminId);
+
+  if (user.isActive) {
+    throw new AppError("User is already active", 400);
+  }
+
+  user.isActive = true;
+  user.deactivationReason = null;
+  user.deactivatedBy = null;
+  user.deactivatedAt = null;
+
+  await user.save();
+
+  return user;
+};
+
+
+// Deactivate user
+export const deactivateUser = async (
+  userId,
+  adminId,
+  reason
+) => {
+  if (!reason || !reason.trim()) {
+    throw new AppError("A deactivation reason is required", 400);
+  }
+
+  const user = await getManageableUser(userId, adminId);
+
+  if (!user.isActive) {
+    throw new AppError("User is already inactive", 400);
+  }
+
+  user.isActive = false;
+  user.deactivationReason = reason.trim();
+  user.deactivatedBy = adminId;
+  user.deactivatedAt = new Date();
+
+  await user.save();
+
+  return user;
+};

@@ -1,4 +1,43 @@
 import { createProfile,  getMyProfile,  updateProfile,  getProfileById, uploadProfilePicture, uploadCV, uploadCertificate, deleteProfileFile, deleteCertificate, getDocumentUrl,  } from "./profession.service.js";
+import * as professionalProfileService from "./professionalProfile.service.js";
+
+
+export const getPublicProfessionalProfiles = async (req, res, next) => {
+  try {
+    const result =
+      await professionalProfileService.getPublicProfessionalProfiles(
+        req.query
+      );
+
+    res.status(200).json({
+      success: true,
+      data: result.profiles,
+      pagination: result.pagination,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getPublicProfessionalProfileById = async (
+  req,
+  res,
+  next
+) => {
+  try {
+    const profile =
+      await professionalProfileService.getPublicProfessionalProfileById(
+        req.params.id
+      );
+
+    res.status(200).json({
+      success: true,
+      data: profile,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
 
 export const createProfileController = async (req, res, next) => {
   try {
@@ -155,6 +194,45 @@ export const getDocumentUrlController = async (req, res, next) => {
       success: true,
       message: "Document URL generated successfully",
       data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+
+export const verifyProfessionalProfile = async (req, res, next) => {
+  try {
+    const profile =
+      await professionalProfileService.verifyProfessionalProfile(
+        req.params.id,
+        req.user.id
+      );
+
+    res.status(200).json({
+      success: true,
+      message: "Professional profile verified successfully",
+      data: profile,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+
+export const rejectProfessionalProfile = async (req, res, next) => {
+  try {
+    const profile =
+      await professionalProfileService.rejectProfessionalProfile(
+        req.params.id,
+        req.user.id,
+        req.body.reason
+      );
+
+    res.status(200).json({
+      success: true,
+      message: "Professional profile rejected successfully",
+      data: profile,
     });
   } catch (error) {
     next(error);

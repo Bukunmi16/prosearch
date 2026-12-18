@@ -7,10 +7,11 @@ import cookieParser from "cookie-parser";
 import connectDB from "./config/db.js";
 import errorMiddleware from "./middleware/error.middleware.js";
 
-import documentRoutes from "./modules/document/document.routes.js";
 import userRoutes from "./modules/user/user.routes.js";
 import professionalProfileRoutes from "./modules/professional-profile/profession.routes.js";
-
+import organisationRoutes from "./modules/organisation/organisation.routes.js";
+import jobRoutes from "./modules/job/job.routes.js"
+import applicationRoutes from "./modules/application/application.routes.js"
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -27,9 +28,10 @@ app.use(cookieParser());
 
 //API Routes
 app.use('/api/auth', userRoutes);
-app.use('/api/documents', documentRoutes);
 app.use('/api/professionalprofile', professionalProfileRoutes);
-
+app.use('/api/organisation', organisationRoutes);
+app.use('/api/jobs', jobRoutes)
+app.use('/api/applications', applicationRoutes)
 
 // 404 handler for undefined routes
 app.use((req, res, next) => {

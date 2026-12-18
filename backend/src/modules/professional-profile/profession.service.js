@@ -4,7 +4,96 @@ import deleteFromCloudinary from "../../utils/deleteFromCloudinary.js";
 import uploadToCloudinary from "../../utils/uploadToCloudinary.js";
 import cloudinary from "../../config/cloudinary.js";
 import path from "path";
- 
+import mongoose from "mongoose";
+
+import mongoose from "mongoose";
+import ProfessionalProfile from "./professionalProfile.model.js";
+import User from "../user/user.model.js";
+import AppError from "../../utils/AppError.js";
+
+export const getPublicProfessionalProfiles = async ({
+  search,
+  page = 1,
+  limit = 10,
+}) => {
+  const activeUsers = await User.find({
+    role: "user",
+    isActive: true,
+  }).select("_id");
+
+  const userIds = activeUsers.map((user) => user._id);
+
+  const filter = {
+    user: { $in: userIds },
+    verificationStatus: "verified",
+  };
+
+  if (search) {
+    const searchRegex = new RegExp(search, "i");
+
+    filter.$or = [
+      { profession: searchRegex },
+      { specialization: searchRegex },
+      { location: searchRegex },
+    ];
+  }
+
+  const skip = (page - 1) * limit;
+
+  const [profiles, total] = await Promise.all([
+    ProfessionalProfile.find(filter)
+      .select(
+        "user profilePicture.url profession specialization location bio qualifications.title qualifications.institution qualifications.year experience"
+      )
+      .populate("user", "firstName lastName profilePicture")
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+
+    ProfessionalProfile.countDocuments(filter),
+  ]);
+
+  return {
+    profiles,
+    pagination: {
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    },
+  };
+};
+
+export const getPublicProfessionalProfileById = async (profileId) => {
+  if (!mongoose.Types.ObjectId.isValid(profileId)) {
+    throw new AppError("Invalid professional profile ID", 400);
+  }
+
+  const profile = await ProfessionalProfile.findOne({
+    _id: profileId,
+    verificationStatus: "verified",
+  })
+    .select(
+      "user profilePicture.url profession specialization location bio qualifications.title qualifications.institution qualifications.year experience"
+    )
+    .populate({
+      path: "user",
+      match: {
+        role: "user",
+        isActive: true,
+      },
+      select: "firstName lastName profilePicture",
+    })
+    .lean();
+
+  if (!profile || !profile.user) {
+    throw new AppError("Professional profile not found", 404);
+  }
+
+  return profile;
+};
+
 export const createProfile = async (userId, profileData) => {
   // Check if the user already has a profile
   const existingProfile = await ProfessionalProfile.findOne({
@@ -306,3 +395,60 @@ export const getDocumentUrl = async (
     expiresAt,
   };
 };
+
+
+  // Verify a professional profile
+  export const verifyProfessionalProfile = async (
+    profileId,
+    adminId
+  ) => {
+    if (!mongoose.Types.ObjectId.isValid(profileId)) {
+      throw new AppError("Invalid professional profile ID", 400);
+    }
+
+    const profile = await ProfessionalProfile.findById(profileId);
+
+    if (!profile) {
+      throw new AppError("Professional profile not found", 404);
+    }
+
+    profile.verificationStatus = "verified";
+    profile.rejectionReason = null;
+    profile.reviewedBy = adminId;
+    profile.reviewedAt = new Date();
+
+    await profile.save();
+
+    return profile;
+  };
+
+
+  // Reject a professional profile
+  export const rejectProfessionalProfile = async (
+    profileId,
+    adminId,
+    reason
+  ) => {
+    if (!mongoose.Types.ObjectId.isValid(profileId)) {
+      throw new AppError("Invalid professional profile ID", 400);
+    }
+
+    if (!reason || !reason.trim()) {
+      throw new AppError("A rejection reason is required", 400);
+    }
+
+    const profile = await ProfessionalProfile.findById(profileId);
+
+    if (!profile) {
+      throw new AppError("Professional profile not found", 404);
+    }
+
+    profile.verificationStatus = "rejected";
+    profile.rejectionReason = reason.trim();
+    profile.reviewedBy = adminId;
+    profile.reviewedAt = new Date();
+
+    await profile.save();
+
+    return profile;
+  };

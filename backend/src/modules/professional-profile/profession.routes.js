@@ -2,7 +2,9 @@ import { z } from "zod";
 import express from "express";
 
 import authMiddleware from "../../middleware/auth.middleware.js";
+import authorizeRole from "../../middleware/role.middleware.js"
 import validate from "../../middleware/validate.js";
+
 
 import {
   createProfileController,
@@ -15,16 +17,24 @@ import {
   deleteCertificateController,
   getDocumentUrlController,
   uploadCVController,
+  verifyProfessionalProfile, 
+  rejectProfessionalProfile
+  getPublicProfessionalProfiles,
+  getPublicProfessionalProfileById,
 } from "./profession.controller.js";
 
 import {
   createProfileSchema,
   updateProfileSchema,
   getProfileByIdSchema,
+  reasonSchema
 } from "./profession.validate.js";
+
 import { uploadDocument, uploadImage } from "../../middleware/upload.js";
 
 const router = express.Router();
+
+router.get("/", getPublicProfessionalProfiles);
 
 // Create professional profile
 router.post(
@@ -137,6 +147,8 @@ router.get(
   getDocumentUrlController
 );
 
+router.get("/:id", getPublicProfessionalProfileById);
+
 // Get another professional's profile
 router.get(
   "/:id",
@@ -144,5 +156,20 @@ router.get(
   getProfileByIdController
 );
 
+// Admin routes
+router.patch(
+  "/:id/verify",
+  authenticateUser,
+  authorizeRole("admin"),
+  verifyProfessionalProfile
+);
+
+router.patch(
+  "/:id/reject",
+  authenticateUser,
+  authorizeRole("admin"),
+  validate(reasonSchema),
+  rejectProfessionalProfile
+);
 
 export default router;

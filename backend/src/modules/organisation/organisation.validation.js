@@ -79,3 +79,16 @@ export const registerOrganisationSchema = z.object({
 export const updateOrganisationSchema = z.object({
   body: updateBodySchema,
 });
+
+export const loginOrganisationSchema = z.object({
+  body: z.object({
+    email: z.string().trim().email().toLowerCase(),
+    password: z.string().min(1),
+  }).strict(),
+});
+
+export const reasonSchema = z.object({
+  body: z.object({
+    reason: z.string().trim().min(5, "Reason must be at least 5 characters").max(500),
+  }),
+});

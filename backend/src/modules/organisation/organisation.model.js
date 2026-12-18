@@ -111,6 +111,12 @@ const organisationSchema = new mongoose.Schema(
       default: () => ({}),
     },
 
+    refreshTokenHash: {
+      type: String,
+      default: null,
+      select: false,
+    },
+
     verificationStatus: {
       type: String,
       enum: ["pending", "verified", "rejected"],
@@ -121,7 +127,41 @@ const organisationSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    deactivationReason: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+
+    deactivatedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+
+    deactivatedAt: {
+      type: Date,
+      default: null,
+    },
+    
+    rejectionReason: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+
+    reviewedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+
+    reviewedAt: {
+      type: Date,
+      default: null,
+    },
   },
+
   {
     timestamps: true,
   }

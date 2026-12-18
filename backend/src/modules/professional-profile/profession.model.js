@@ -42,7 +42,24 @@ const ProfessionalProfileSchema = new mongoose.Schema(
       verificationStatus: {
         type: String,
         enum: ["pending", "verified", "rejected"]
-      }
+      },
+      
+      rejectionReason: {
+        type: String,
+        trim: true,
+        default: null,
+      },
+
+      reviewedBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        default: null,
+      },
+
+      reviewedAt: {
+        type: Date,
+        default: null,
+      },
     },{
     timestamps: true
     }

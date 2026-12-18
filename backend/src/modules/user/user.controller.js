@@ -6,6 +6,9 @@ import {
   logoutUser,
 } from "./user.service.js";
 
+import * as userService from "./user.service.js";
+
+
 const isProduction = process.env.NODE_ENV === "production";
 
 const refreshCookieOptions = {
@@ -21,6 +24,33 @@ const clearRefreshCookieOptions = {
   secure: isProduction,
   sameSite: isProduction ? "none" : "lax",
   path: "/api/v1/auth",
+};
+
+export const getPublicUsers = async (req, res, next) => {
+  try {
+    const result = await userService.getPublicUsers(req.query);
+
+    res.status(200).json({
+      success: true,
+      data: result.users,
+      pagination: result.pagination,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getPublicUserById = async (req, res, next) => {
+  try {
+    const user = await userService.getPublicUserById(req.params.id);
+
+    res.status(200).json({
+      success: true,
+      data: user,
+    });
+  } catch (error) {
+    next(error);
+  }
 };
 
 // Register
@@ -145,4 +175,41 @@ export const getMe = async (req, res) => {
     success: true,
     data: data
   });
+};
+
+
+export const activateUser = async (req, res, next) => {
+  try {
+    const user = await userService.activateUser(
+      req.params.id,
+      req.user.id
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "User activated successfully",
+      data: user,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+
+export const deactivateUser = async (req, res, next) => {
+  try {
+    const user = await userService.deactivateUser(
+      req.params.id,
+      req.user.id,
+      req.body.reason
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "User deactivated successfully",
+      data: user,
+    });
+  } catch (error) {
+    next(error);
+  }
 };
