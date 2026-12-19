@@ -12,7 +12,7 @@ import {
 } from "./user.controller.js";
 
 import authenticateUser from "../../middleware/auth.middleware.js";
-import authorizeRole from "../../middleware/authorizeRole.js";
+import authorizeRole from "../../middleware/role.middleware.js";
 import validate from "../../middleware/validate.js";
 import { reasonSchema } from "./user.validate.js";
 

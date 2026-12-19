@@ -5,11 +5,8 @@ import uploadToCloudinary from "../../utils/uploadToCloudinary.js";
 import cloudinary from "../../config/cloudinary.js";
 import path from "path";
 import mongoose from "mongoose";
-
-import mongoose from "mongoose";
-import ProfessionalProfile from "./professionalProfile.model.js";
 import User from "../user/user.model.js";
-import AppError from "../../utils/AppError.js";
+
 
 export const getPublicProfessionalProfiles = async ({
   search,

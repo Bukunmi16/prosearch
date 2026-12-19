@@ -12,6 +12,7 @@ import professionalProfileRoutes from "./modules/professional-profile/profession
 import organisationRoutes from "./modules/organisation/organisation.routes.js";
 import jobRoutes from "./modules/job/job.routes.js"
 import applicationRoutes from "./modules/application/application.routes.js"
+import adminRoutes from "./modules/admin/admin.routes.js"
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -32,6 +33,7 @@ app.use('/api/professionalprofile', professionalProfileRoutes);
 app.use('/api/organisation', organisationRoutes);
 app.use('/api/jobs', jobRoutes)
 app.use('/api/applications', applicationRoutes)
+app.use('/api/admin', adminRoutes)
 
 // 404 handler for undefined routes
 app.use((req, res, next) => {

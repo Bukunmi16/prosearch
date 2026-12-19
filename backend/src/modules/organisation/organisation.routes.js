@@ -7,11 +7,12 @@ import { reasonSchema, registerOrganisationSchema, loginOrganisationSchema, upda
 
 import uploadOrganisationImages from "./organisation.upload.js";
 
-import authorizeRole from "../../middleware/authorizeRole.js";
+import authorizeRole from "../../middleware/role.middleware.js";
 import authenticateOrganisation from "../../middleware/organisation.auth.middleware.js";
 
 
 import validate from "../../middleware/validate.js";
+import authMiddleware from "../../middleware/auth.middleware.js";
 
 const router = express.Router();
 
@@ -55,14 +56,14 @@ router.get("/:id", getPublicOrganisationById);
 // Admin routes
 router.patch(
   "/:id/verify",
-  authenticateUser,
+  authMiddleware,
   authorizeRole("admin"),
   verifyOrganisation
 );
 
 router.patch(
   "/:id/reject",
-  authenticateUser,
+  authMiddleware,
   authorizeRole("admin"),
   validate(reasonSchema),
   rejectOrganisation
@@ -70,14 +71,14 @@ router.patch(
 
 router.patch(
   "/:id/activate",
-  authenticateUser,
+  authMiddleware,
   authorizeRole("admin"),
   activateOrganisation
 );
 
 router.patch(
   "/:id/deactivate",
-  authenticateUser,
+  authMiddleware,
   authorizeRole("admin"),
   validate(reasonSchema),
   deactivateOrganisation

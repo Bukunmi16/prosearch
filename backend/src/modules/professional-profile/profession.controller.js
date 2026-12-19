@@ -1,5 +1,5 @@
 import { createProfile,  getMyProfile,  updateProfile,  getProfileById, uploadProfilePicture, uploadCV, uploadCertificate, deleteProfileFile, deleteCertificate, getDocumentUrl,  } from "./profession.service.js";
-import * as professionalProfileService from "./professionalProfile.service.js";
+import * as professionalProfileService from "./profession.service.js";
 
 
 export const getPublicProfessionalProfiles = async (req, res, next) => {

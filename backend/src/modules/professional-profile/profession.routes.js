@@ -18,7 +18,7 @@ import {
   getDocumentUrlController,
   uploadCVController,
   verifyProfessionalProfile, 
-  rejectProfessionalProfile
+  rejectProfessionalProfile,
   getPublicProfessionalProfiles,
   getPublicProfessionalProfileById,
 } from "./profession.controller.js";
@@ -159,14 +159,14 @@ router.get(
 // Admin routes
 router.patch(
   "/:id/verify",
-  authenticateUser,
+  authMiddleware,
   authorizeRole("admin"),
   verifyProfessionalProfile
 );
 
 router.patch(
   "/:id/reject",
-  authenticateUser,
+  authMiddleware,
   authorizeRole("admin"),
   validate(reasonSchema),
   rejectProfessionalProfile
